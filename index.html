@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
@@ -6,6 +7,8 @@
   <title>School Management ERP</title>
   <script src="https://tailwindcss.com"></script>
   <link href="https://googleapis.com" rel="stylesheet">
+
+  <link href=https://googleapis.com rel="stylesheet">
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background-color: #f3f4f6; }
     @media print {
@@ -30,7 +33,184 @@
       <button type="button" onclick="setLoginRole('admin')" id="tab-admin" class="py-2 rounded-md bg-blue-600 text-white transition">অ্যাডমিন</button>
       <button type="button" onclick="setLoginRole('teacher')" id="tab-teacher" class="py-2 rounded-md text-gray-600 hover:bg-gray-200 transition">শিক্ষক</button>
       <button type="button" onclick="setLoginRole('student')" id="tab-student" class="py-2 rounded-md text-gray-600 hover:bg-gray-200 transition">শিক্ষার্থী</button>
-    </div>
+    </div>            <input type="text" id="notice-ref" placeholder="স্মারক নং (যেমন: শ্যারস/২০২৬/১২)" required class="border rounded-lg p-2">
+            <input type="date" id="notice-date" required class="border rounded-lg p-2">
+          </div>
+          <input type="text" id="notice-title" placeholder="নোটিশের শিরোনাম" required class="w-full border rounded-lg p-2">
+          <textarea id="notice-body" rows="4" placeholder="নোটিশের বিস্তারিত বিবরণ লিখুন..." required class="w-full border rounded-lg p-2"></textarea>
+          <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold">নোটিশ প্রকাশ ও প্রিন্ট প্রিভিউ দেখুন</button>
+        </form>
+      </div>
+
+      <div id="notice-pad-preview" class="hidden bg-white p-8 rounded-xl shadow-sm border print-area">
+        <div class="text-center border-b-2 border-blue-900 pb-3 mb-4">
+          <h2 class="text-2xl font-bold text-blue-900 rec-school-bn">শ্যারস এডুকেশন সেন্টার এন্ড হাই স্কুল</h2>
+          <p class="text-sm font-semibold rec-school-en">Sharos Education Centre And High School</p>
+          <p class="text-xs text-gray-600 rec-school-addr">ঠিকানা</p>
+        </div>
+        <div class="flex justify-between text-xs font-semibold mb-6">
+          <span id="pad-ref">স্মারক নং: </span>
+          <span id="pad-date">তারিখ: </span>
+        </div>
+        <h3 class="text-center font-bold underline text-lg mb-4">নোটিশ</h3>
+        <h4 id="pad-title" class="font-bold mb-2"></h4>
+        <p id="pad-content" class="text-sm leading-relaxed whitespace-pre-line mb-12"></p>
+        <div class="text-right text-sm font-bold"><span class="border-t border-black px-4 pt-1">প্রধান শিক্ষক</span></div>
+        <button onclick="window.print()" class="no-print mt-6 w-full bg-gray-800 text-white py-2 rounded-lg font-bold">🖨️ নোটিশ প্রিন্ট করুন</button>
+      </div>
+    </section>
+
+    <!-- 8. ID CARD & ADMIT CARD -->
+    <section id="sec-idcard" class="app-section hidden space-y-6">
+      <div class="bg-white p-6 rounded-xl shadow-sm no-print flex flex-wrap gap-3 items-end">
+        <div class="flex-1 min-w-[200px]">
+          <label class="block text-sm font-medium mb-1">শিক্ষার্থী নির্বাচন করুন</label>
+          <select id="card-student-select" class="w-full border rounded-lg p-2 text-sm"></select>
+        </div>
+        <div class="flex-1 min-w-[200px]">
+          <label class="block text-sm font-medium mb-1">পরীক্ষার নাম (অ্যাডমিট কার্ডের জন্য)</label>
+          <input type="text" id="card-exam-title" value="বার্ষিক পরীক্ষা - ২০২৬" class="w-full border rounded-lg p-2 text-sm">
+        </div>
+        <button onclick="generateCards()" class="bg-blue-600 text-white px-5 py-2 rounded-lg font-bold text-sm">কার্ড তৈরি করুন</button>
+        <button onclick="window.print()" class="bg-gray-800 text-white px-5 py-2 rounded-lg font-bold text-sm">🖨️ প্রিন্ট</button>
+      </div>
+
+      <div id="cards-output" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6 print-area">
+        <div class="bg-white p-5 rounded-xl border-2 border-blue-800 max-w-sm mx-auto w-full text-center shadow">
+          <h4 class="font-bold text-blue-900 text-base rec-school-bn">শ্যারস এডুকেশন সেন্টার এন্ড হাই স্কুল</h4>
+          <p class="text-[11px] text-gray-600 rec-school-en">Sharos Education Centre And High School</p>
+          <span class="inline-block bg-blue-800 text-white text-xs px-3 py-0.5 rounded-full my-2">STUDENT ID CARD</span>
+          <div id="id-card-details" class="text-left text-xs space-y-1.5 mt-3 border-t pt-3"></div>
+          <div class="text-right text-[11px] font-bold mt-6 pt-2"><span class="border-t border-black px-2">প্রধান শিক্ষক</span></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border-2 border-emerald-800 w-full shadow">
+          <div class="text-center border-b pb-2 mb-3">
+            <h4 class="font-bold text-emerald-900 text-base rec-school-bn">শ্যারস এডুকেশন সেন্টার এন্ড হাই স্কুল</h4>
+            <p class="text-[11px] text-gray-600 rec-school-en">Sharos Education Centre And High School</p>
+            <span class="inline-block bg-emerald-800 text-white text-xs px-3 py-0.5 rounded mt-1">প্রবেশপত্র / ADMIT CARD</span>
+          </div>
+          <p id="admit-exam-badge" class="text-center font-bold text-sm mb-2"></p>
+          <div id="admit-card-details" class="text-xs space-y-1.5"></div>
+          <div class="flex justify-between text-[11px] font-bold mt-8 pt-2">
+            <span class="border-t border-black px-2">শ্রেণি শিক্ষক</span>
+            <span class="border-t border-black px-2">প্রধান শিক্ষক</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. SETTINGS & PASSWORD CHANGE -->
+    <section id="sec-settings" class="app-section hidden space-y-6">
+      <div id="school-profile-settings" class="bg-white p-6 rounded-xl shadow-sm">
+        <h2 class="text-lg font-bold mb-4 text-blue-900">প্রতিষ্ঠানের তথ্য সেটিংস (নাম, ঠিকানা, EIIN)</h2>
+        <form onsubmit="saveSchoolSettings(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div><label class="block font-medium mb-1">স্কুলের নাম (বাংলায়)</label><input type="text" id="set-name-bn" required class="w-full border rounded-lg p-2"></div>
+          <div><label class="block font-medium mb-1">স্কুলের নাম (ইংরেজিতে)</label><input type="text" id="set-name-en" required class="w-full border rounded-lg p-2"></div>
+          <div><label class="block font-medium mb-1">পূর্ণ ঠিকানা</label><input type="text" id="set-address" required class="w-full border rounded-lg p-2"></div>
+          <div><label class="block font-medium mb-1">EIIN নম্বর</label><input type="text" id="set-eiin" class="w-full border rounded-lg p-2"></div>
+          <div><label class="block font-medium mb-1">মোবাইল নম্বর</label><input type="text" id="set-phone" class="w-full border rounded-lg p-2"></div>
+          <div><label class="block font-medium mb-1">স্থাপিত সাল</label><input type="text" id="set-estd" class="w-full border rounded-lg p-2"></div>
+          <div class="md:col-span-2">
+            <button type="submit" class="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-bold">প্রতিষ্ঠানের তথ্য সংরক্ষণ করুন</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl shadow-sm max-w-md">
+        <h2 class="text-lg font-bold mb-4 text-red-700">🔐 পাসওয়ার্ড পরিবর্তন করুন</h2>
+        <form onsubmit="changeUserPassword(event)" class="space-y-3 text-sm">
+          <div><label class="block font-medium mb-1">নতুন পাসওয়ার্ড দিন (কমপক্ষে ৬ অক্ষর)</label><input type="password" id="new-password-input" minlength="6" required class="w-full border rounded-lg p-2"></div>
+          <button type="submit" class="bg-red-600 text-white px-5 py-2 rounded-lg font-bold">পাসওয়ার্ড আপডেট করুন</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAuth, signInWithEmailAndPassword, updatePassword, signOut } from "https://gstatic.com";
+  import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, deleteDoc, updateDoc } from "https://gstatic.com";
+
+  // 🔴 নিচে আপনার Firebase Project এর আসল Config বসিয়ে দিন 🔴
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_https://firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_https://appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let currentSchoolId = "";
+  let currentRole = "admin";
+  let currentPortalUserDoc = null;
+  let schoolProfile = {
+    nameBn: "শ্যারস এডুকেশন সেন্টার এন্ড হাই স্কুল",
+    nameEn: "Sharos Education Centre And High School",
+    address: "ঠিকানা সেট করা হয়নি",
+    eiin: "---",
+    phone: "---",
+    estd: ""
+  };
+  let studentsList = [];
+  let teachersList = [];
+  let feesList = [];
+  let noticesList = [];
+
+  window.setLoginRole = (role) => {
+    currentRole = role;
+    ['admin', 'teacher', 'student'].forEach(r => {
+      document.getElementById(`tab-${r}`).className = r === role
+        ? "py-2 rounded-md bg-blue-600 text-white transition"
+        : "py-2 rounded-md text-gray-600 hover:bg-gray-200 transition";
+    });
+    if (role === 'admin') {
+      document.getElementById('admin-login-form').classList.remove('hidden');
+      document.getElementById('portal-login-form').classList.add('hidden');
+    } else {
+      document.getElementById('admin-login-form').classList.add('hidden');
+      document.getElementById('portal-login-form').classList.remove('hidden');
+      document.getElementById('portal-id-label').innerText = role === 'teacher' ? "শিক্ষকের মোবাইল নম্বর" : "শিক্ষার্থীর রোল নম্বর";
+    }
+  };
+
+  window.handleAdminLogin = async (e) => {
+    e.preventDefault();
+    const sId = document.getElementById('admin-school-id').value.trim().toLowerCase();
+    const email = document.getElementById('admin-email').value.trim();
+    const pass = document.getElementById('admin-password').value;
+    const errEl = document.getElementById('login-error');
+    errEl.classList.add('hidden');
+
+    try {
+      const userCred = await signInWithEmailAndPassword(auth, email, pass);
+      const userRef = doc(db, "users", userCred.user.uid);
+      const userSnap = await getDoc(userRef);
+
+      if (!userSnap.exists()) {
+        await setDoc(userRef, { schoolId: sId, role: 'admin', email });
+      } else if (userSnap.data().schoolId !== sId) {
+        await signOut(auth);
+        throw new Error("এই ইমেইলটি উক্ত স্কুল কোডের জন্য অনুমোদিত নয়!");
+      }
+
+      currentSchoolId = sId;
+      currentRole = 'admin';
+      await initDashboard();
+    } catch (err) {
+      errEl.innerText = "লগইন ব্যর্থ হয়েছে: " + err.message;
+      errEl.classList.remove('hidden');
+    }
+  };
+
+
 
     <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4">
       <div><label class="block text-sm font-medium mb-1">স্কুল কোড (School ID)</label><input type="text" id="admin-school-id" required placeholder="যেমন: sharos_01" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"></div>
@@ -114,4 +294,142 @@
             </select>
           </div>
           <div><label class="block font-medium mb-1">শ্রেণি</label><select id="stu-class" class="w-full border rounded-lg p-2"></select></div>
-          <div><label class="block font-medium mb-1">রোল নম্বর</label><input type="text" id="stu-roll" required class="w-full border rounded-lg p-2"></div>
+          <div><label class="block font-medium mb-1">রোল নম্বর</label><input type="text" id="stu-roll" required class="w-full border rounded-lg p-2"></div>          <div><label class="block font-medium mb-1">পিতার নাম</label><input type="text" id="stu-father" required class="w-full border rounded-lg p-2"></div>
+          <div><label class="block font-medium mb-1">অভিভাবকের মোবাইল</label><input type="text" id="stu-phone" required class="w-full border rounded-lg p-2"></div>
+          <div><label class="block font-medium mb-1">শিক্ষার্থী লগইন পাসওয়ার্ড</label><input type="text" id="stu-pass" value="123456" required class="w-full border rounded-lg p-2"></div>
+          <div class="md:col-span-3 flex gap-2">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold">সংরক্ষণ করুন</button>
+            <button type="button" onclick="resetStudentForm()" class="bg-gray-300 hover:bg-gray-400 px-4 py-2 rounded-lg">রিসেট</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl shadow-sm">
+        <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+          <h3 class="font-bold text-lg">শিক্ষার্থী তালিকা</h3>
+          <input type="text" id="search-student" onkeyup="renderStudentsTable()" placeholder="নাম, শ্রেণি বা রোল খুঁজুন..." class="border rounded-lg px-3 py-1.5 text-sm">
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-gray-100 border-b">
+                <th class="p-2.5">রোল</th><th class="p-2.5">নাম</th><th class="p-2.5">মিডিয়াম</th><th class="p-2.5">শ্রেণি</th><th class="p-2.5">মোবাইল</th><th class="p-2.5">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="students-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FEES & AUTO RECEIPT -->
+    <section id="sec-fees" class="app-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm no-print">
+          <h2 class="text-lg font-bold mb-4 text-blue-900">বেতন ও সকল প্রকার ফি আদায়</h2>
+          <form onsubmit="collectFee(event)" class="space-y-3 text-sm">
+            <div><label class="block font-medium mb-1">শিক্ষার্থী নির্বাচন করুন</label><select id="fee-student-select" required class="w-full border rounded-lg p-2"></select></div>
+            <div>
+              <label class="block font-medium mb-1">ফি-এর ধরন</label>
+              <select id="fee-type" onchange="toggleCustomFeeInput()" class="w-full border rounded-lg p-2">
+                <option value="মাসিক বেতন">মাসিক বেতন</option>
+                <option value="ভর্তি ফি">ভর্তি ফি</option>
+                <option value="সেশন চার্জ">সেশন চার্জ</option>
+                <option value="পরীক্ষার ফি">পরীক্ষার ফি</option>
+                <option value="অন্যান্য ফি">অন্যান্য ফি (নিজে লিখুন)</option>
+              </select>
+            </div>
+            <div id="custom-fee-div" class="hidden"><label class="block font-medium mb-1">অন্যান্য ফি-এর বিবরণ</label><input type="text" id="fee-custom-name" placeholder="যেমন: পিকনিক ফি / আইডি কার্ড ফি" class="w-full border rounded-lg p-2"></div>
+            <div><label class="block font-medium mb-1">মাস / বিবরণ</label><input type="text" id="fee-month" placeholder="যেমন: জানুয়ারি ২০২৬" required class="w-full border rounded-lg p-2"></div>
+            <div><label class="block font-medium mb-1">টাকার পরিমাণ</label><input type="number" id="fee-amount" required class="w-full border rounded-lg p-2"></div>
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg font-bold">ফি জমা নিন ও রশিদ তৈরি করুন</button>
+          </form>
+        </div>
+
+        <div id="receipt-box" class="bg-white p-6 rounded-xl shadow-sm border-2 border-dashed border-gray-300 print-area">
+          <div class="text-center border-b pb-3 mb-4">
+            <h3 class="font-bold text-lg text-blue-900 rec-school-bn">শ্যারস এডুকেশন সেন্টার এন্ড হাই স্কুল</h3>
+            <p class="text-xs font-semibold text-gray-600 rec-school-en">Sharos Education Centre And High School</p>
+            <p class="text-xs text-gray-500 rec-school-addr">ঠিকানা</p>
+            <span class="inline-block mt-1 bg-gray-800 text-white text-xs px-3 py-0.5 rounded">মানি রশিদ (Money Receipt)</span>
+          </div>
+          <div id="receipt-content" class="text-sm space-y-2 text-gray-700"><p class="text-center text-gray-400 py-8">ফি জমা দিলে এখানে প্রিন্টযোগ্য রশিদ দেখা যাবে।</p></div>
+          <button onclick="window.print()" class="no-print mt-4 w-full bg-gray-800 text-white py-2 rounded-lg text-sm font-semibold">🖨️ রশিদ প্রিন্ট করুন</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SSC & CUSTOM MARKSHEET -->
+    <section id="sec-results" class="app-section hidden space-y-6">
+      <div class="bg-white p-6 rounded-xl shadow-sm no-print">
+        <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+          <h2 class="text-lg font-bold text-blue-900">এসএসসি লেভেল ও কাস্টম মার্কশিট জেনারেটর</h2>
+          <div class="space-x-2">
+            <button type="button" onclick="loadSSCSubjects()" class="bg-indigo-600 text-white px-3 py-1.5 rounded text-xs font-semibold">এসএসসি বিষয় লোড করুন</button>
+            <button type="button" onclick="addCustomSubjectRow()" class="bg-emerald-600 text-white px-3 py-1.5 rounded text-xs font-semibold">+ কাস্টম বিষয় যোগ</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 text-sm">
+          <div><label class="block font-medium mb-1">শিক্ষার্থী নির্বাচন</label><select id="res-student-select" class="w-full border rounded-lg p-2"></select></div>
+          <div><label class="block font-medium mb-1">পরীক্ষার নাম</label><input type="text" id="res-exam-name" value="বার্ষিক পরীক্ষা - ২০২৬" class="w-full border rounded-lg p-2"></div>
+          <div><label class="block font-medium mb-1">গ্রুপ (যদি থাকে)</label><input type="text" id="res-group" placeholder="বিজ্ঞান / মানবিক / ব্যবসায়" class="w-full border rounded-lg p-2"></div>
+        </div>
+        <div id="subjects-container" class="space-y-2 mb-4"></div>
+        <button type="button" onclick="generateMarksheet()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg font-bold text-sm">স্বয়ংক্রিয় জিপিএ ও মার্কশিট তৈরি করুন</button>
+      </div>
+
+      <div id="marksheet-preview" class="hidden bg-white p-8 rounded-xl shadow-sm border-4 border-double border-blue-900 print-area">
+        <div class="text-center border-b-2 border-gray-800 pb-4 mb-4">
+          <h2 class="text-2xl font-bold text-blue-900 rec-school-bn">শ্যারস এডুকেশন সেন্টার এন্ড হাই স্কুল</h2>
+          <p class="text-sm font-bold text-gray-700 rec-school-en">Sharos Education Centre And High School</p>
+          <p class="text-xs text-gray-600 rec-school-addr">ঠিকানা | EIIN: ---</p>
+          <h4 class="mt-2 inline-block border border-black px-4 py-1 font-bold text-sm">ACADEMIC TRANSCRIPT / নম্বরপত্র</h4>
+        </div>
+        <div id="marksheet-body" class="text-sm"></div>
+        <div class="mt-12 flex justify-between text-xs font-semibold pt-4">
+          <span class="border-t border-black px-4 pt-1">শ্রেণি শিক্ষকের স্বাক্ষর</span>
+          <span class="border-t border-black px-4 pt-1">পরীক্ষা নিয়ন্ত্রক</span>
+          <span class="border-t border-black px-4 pt-1">প্রধান শিক্ষকের স্বাক্ষর</span>
+        </div>
+        <button onclick="window.print()" class="no-print mt-6 w-full bg-blue-900 text-white py-2.5 rounded-lg font-bold">🖨️ মার্কশিট প্রিন্ট করুন</button>
+      </div>
+    </section>
+
+    <!-- 5. ATTENDANCE -->
+    <section id="sec-attendance" class="app-section hidden space-y-6">
+      <div class="bg-white p-6 rounded-xl shadow-sm">
+        <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+          <h2 class="text-lg font-bold text-blue-900">দৈনিক উপস্থিতি খাতা</h2>
+          <input type="date" id="att-date" class="border rounded-lg px-3 py-1.5 text-sm">
+        </div>
+        <div id="attendance-list" class="divide-y text-sm"></div>
+        <button onclick="saveAttendance()" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg font-bold text-sm">উপস্থিতি সংরক্ষণ করুন</button>
+      </div>
+    </section>
+
+    <!-- 6. TEACHERS -->
+    <section id="sec-teachers" class="app-section hidden space-y-6">
+      <div class="bg-white p-6 rounded-xl shadow-sm">
+        <h2 class="text-lg font-bold mb-4 text-blue-900">শিক্ষক ও স্টাফ যুক্ত করুন</h2>
+        <form onsubmit="saveTeacher(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <input type="text" id="tch-name" placeholder="শিক্ষকের নাম" required class="border rounded-lg p-2">
+          <input type="text" id="tch-designation" placeholder="পদবি (যেমন: সহকারী শিক্ষক)" required class="border rounded-lg p-2">
+          <input type="text" id="tch-subject" placeholder="বিষয়" required class="border rounded-lg p-2">
+          <input type="text" id="tch-phone" placeholder="মোবাইল নম্বর (লগইন আইডি)" required class="border rounded-lg p-2">
+          <input type="text" id="tch-pass" placeholder="লগইন পাসওয়ার্ড" value="123456" required class="border rounded-lg p-2">
+          <button type="submit" class="bg-blue-600 text-white rounded-lg font-bold p-2">শিক্ষক যুক্ত করুন</button>
+        </form>
+      </div>
+      <div class="bg-white p-6 rounded-xl shadow-sm">
+        <h3 class="font-bold text-lg mb-3">শিক্ষক তালিকা</h3>
+        <div id="teachers-list" class="divide-y text-sm"></div>
+      </div>
+    </section>
+
+    <!-- 7. NOTICES -->
+    <section id="sec-notices" class="app-section hidden space-y-6">
+      <div class="bg-white p-6 rounded-xl shadow-sm no-print">
+        <h2 class="text-lg font-bold mb-4 text-blue-900">অফিশিয়াল নোটিশ তৈরি করুন</h2>
+        <form onsubmit="publishNotice(event)" class="space-y-3 text-sm">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
