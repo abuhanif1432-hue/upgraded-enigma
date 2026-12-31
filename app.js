@@ -1,13 +1,13 @@
+```javascript
 const firebaseConfig = {
     apiKey: "AIzaSyDVJU-VWZc3Mj6Qg8-H1qcYk6u_OtpURrg",
-    authDomain: "https://firebaseapp.com",
+    authDomain: "school-7f27b.firebaseapp.com",
     projectId: "school-7f27b",
     storageBucket: "school-7f27b.firebasestorage.app",
     messagingSenderId: "224046268407",
     appId: "1:224046268407:web:b3b392361fd83001fbb8f2",
     measurementId: "G-2E94BTV0PR"
 };
-
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
