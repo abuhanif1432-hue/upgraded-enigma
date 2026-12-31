@@ -1,1 +1,199 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>শ্যারস এডুকেশন সেন্টার এন্ড হাই স্কুল - ম্যানেজমেন্ট সফটওয়্যার</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="login-screen" class="login-container">
+        <div class="login-box">
+            <h2 id="login-school-name">শ্যারস এডুকেশন সেন্টার এন্ড হাই স্কুল</h2>
+            <p>অ্যাডমিন প্যানেল লগইন (Firebase সুরক্ষিত)</p>
+            <input type="email" id="email" placeholder="অ্যাডমিন ইমেইল দিন">
+            <input type="password" id="password" placeholder="পাসওয়ার্ড দিন">
+            <button onclick="login()" id="login-btn" class="btn-primary">লগইন করুন</button>
+            <p id="login-error" class="error-text"></p>
+        </div>
+    </div>
+
+    <div id="app-container" class="hidden">
+        <aside class="sidebar">
+            <div class="brand">
+                <h3 id="sidebar-school-name">শ্যারস এডুকেশন সেন্টার</h3>
+                <span class="badge">এন্ড হাই স্কুল</span>
+            </div>
+            <nav>
+                <button class="nav-btn active" onclick="showTab('dashboard', this)">📊 ড্যাশবোর্ড</button>
+                <button class="nav-btn" onclick="showTab('students', this)">🎓 শিক্ষার্থী ভর্তি ও তালিকা</button>
+                <button class="nav-btn" onclick="showTab('fees', this)">💳 বেতন ও রিসিট</button>
+                <button class="nav-btn" onclick="showTab('results', this)">📝 রেজাল্ট ও মার্কশিট</button>
+                <button class="nav-btn" onclick="showTab('settings', this)">⚙️ স্কুল সেটিংস (এডিট)</button>
+                <button class="nav-btn logout-btn" onclick="logout()">🚪 লগআউট</button>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div>
+                    <h1 id="header-school-name">শ্যারস এডুকেশন সেন্টার এন্ড হাই স্কুল</h1>
+                    <p id="header-school-address">স্থাপিত: ২০০০ | মুলাইদ (মাওনা পল্লী বিদ্যুৎ অফিসের উত্তর পাশে, অপূর্ব ভিলা), টেংরা, শ্রীপুর, গাজীপুর</p>
+                </div>
+                <button class="btn-outline no-print" onclick="window.print()">🖨️ প্রিন্ট করুন</button>
+            </header>
+
+            <section id="dashboard" class="tab-content active">
+                <h2>একনজরে প্রতিষ্ঠানের তথ্য (লাইভ ডাটাবেস)</h2>
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <h3>মোট শিক্ষার্থী</h3>
+                        <p id="total-students">0</p>
+                    </div>
+                    <div class="stat-card green">
+                        <h3>মোট আদায়কৃত ফি (৳)</h3>
+                        <p id="total-fees">0 ৳</p>
+                    </div>
+                    <div class="stat-card purple">
+                        <h3>বাংলা ও ইংলিশ মিডিয়াম</h3>
+                        <p>প্লে - ১০ম শ্রেণি</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="students" class="tab-content">
+                <h2>নতুন শিক্ষার্থী ভর্তি ফরম</h2>
+                <div class="card form-grid">
+                    <input type="text" id="stu-name" placeholder="শিক্ষার্থীর নাম">
+                    <input type="text" id="stu-roll" placeholder="রোল নম্বর">
+                    <select id="stu-medium">
+                        <option value="বাংলা মিডিয়াম">বাংলা মিডিয়াম</option>
+                        <option value="ইংলিশ মিডিয়াম">ইংলিশ মিডিয়াম</option>
+                    </select>
+                    <select id="stu-class">
+                        <option value="প্লে">প্লে</option>
+                        <option value="নার্সারি">নার্সারি</option>
+                        <option value="১ম শ্রেণি">১ম শ্রেণি</option>
+                        <option value="২য় শ্রেণি">২য় শ্রেণি</option>
+                        <option value="৩য় শ্রেণি">৩য় শ্রেণি</option>
+                        <option value="৪র্থ শ্রেণি">৪র্থ শ্রেণি</option>
+                        <option value="৫ম শ্রেণি">৫ম শ্রেণি</option>
+                        <option value="৬ষ্ঠ শ্রেণি">৬ষ্ঠ শ্রেণি</option>
+                        <option value="৭ম শ্রেণি">৭ম শ্রেণি</option>
+                        <option value="৮ম শ্রেণি">৮ম শ্রেণি</option>
+                        <option value="৯ম শ্রেণি">৯ম শ্রেণি</option>
+                        <option value="১০ম শ্রেণি">১০ম শ্রেণি</option>
+                    </select>
+                    <select id="stu-group">
+                        <option value="সাধারণ">সাধারণ (প্লে - ৮ম)</option>
+                        <option value="বিজ্ঞান">বিজ্ঞান (৯ম - ১০ম)</option>
+                        <option value="মানবিক">মানবিক (৯ম - ১০ম)</option>
+                        <option value="ব্যবসায় শিক্ষা">ব্যবসায় শিক্ষা (৯ম - ১০ম)</option>
+                    </select>
+                    <input type="text" id="stu-phone" placeholder="অভিভাবকের মোবাইল নম্বর">
+                    <button onclick="addStudent()" class="btn-primary">শিক্ষার্থী যুক্ত করুন</button>
+                </div>
+
+                <h3>শিক্ষার্থীদের তালিকা</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>রোল</th>
+                                <th>নাম</th>
+                                <th>মিডিয়াম</th>
+                                <th>শ্রেণি ও বিভাগ</th>
+                                <th>মোবাইল</th>
+                                <th class="no-print">অ্যাকশন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="fees" class="tab-content">
+                <h2>বেতন ও ফি আদায়</h2>
+                <div class="card form-grid">
+                    <input type="text" id="fee-stu-name" placeholder="শিক্ষার্থীর নাম">
+                    <input type="text" id="fee-class" placeholder="শ্রেণি ও রোল">
+                    <select id="fee-type">
+                        <option value="মাসিক বেতন">মাসিক বেতন</option>
+                        <option value="ভর্তি ফি">ভর্তি ফি</option>
+                        <option value="পরীক্ষার ফি">পরীক্ষার ফি</option>
+                        <option value="সেশন চার্জ">সেশন চার্জ</option>
+                    </select>
+                    <input type="number" id="fee-amount" placeholder="টাকার পরিমাণ (৳)">
+                    <button onclick="addFee()" class="btn-primary">রিসিট তৈরি ও সেভ করুন</button>
+                </div>
+
+                <h3>আদায়কৃত রিসিট তালিকা</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>তারিখ</th>
+                                <th>শিক্ষার্থীর নাম</th>
+                                <th>শ্রেণি</th>
+                                <th>বিবরণ</th>
+                                <th>পরিমাণ (৳)</th>
+                                <th class="no-print">অ্যাকশন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fee-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="results" class="tab-content">
+                <h2>পরীক্ষার নম্বর এন্ট্রি ও ফলাফল</h2>
+                <div class="card form-grid">
+                    <input type="text" id="res-name" placeholder="শিক্ষার্থীর নাম">
+                    <input type="text" id="res-class" placeholder="শ্রেণি ও রোল">
+                    <input type="number" id="res-bangla" placeholder="বাংলা নম্বর">
+                    <input type="number" id="res-english" placeholder="ইংরেজি নম্বর">
+                    <input type="number" id="res-math" placeholder="গণিত নম্বর">
+                    <button onclick="addResult()" class="btn-primary">ফলাফল সেভ করুন</button>
+                </div>
+
+                <h3>ফলাফল শিট</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>নাম</th>
+                                <th>শ্রেণি ও রোল</th>
+                                <th>বাংলা</th>
+                                <th>ইংরেজি</th>
+                                <th>গণিত</th>
+                                <th>মোট নম্বর</th>
+                                <th>গ্রেড</th>
+                                <th class="no-print">অ্যাকশন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="result-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="settings" class="tab-content">
+                <h2>প্রতিষ্ঠানের তথ্য পরিবর্তন (ক্লাউডে সেভ হবে)</h2>
+                <div class="card form-grid">
+                    <label>প্রতিষ্ঠানের নাম:</label>
+                    <input type="text" id="edit-school-name" value="শ্যারস এডুকেশন সেন্টার এন্ড হাই স্কুল">
+                    <label>ঠিকানা / স্লোগান:</label>
+                    <input type="text" id="edit-school-address" value="স্থাপিত: ২০০০ | মুলাইদ (মাওনা পল্লী বিদ্যুৎ অফিসের উত্তর পাশে, অপূর্ব ভিলা), টেংরা, শ্রীপুর, গাজীপুর">
+                    <label>প্রধান শিক্ষকের নাম:</label>
+                    <input type="text" id="edit-headmaster" value="প্রধান শিক্ষক">
+                    <button onclick="saveSettings()" class="btn-primary">তথ্য আপডেট করুন</button>
+                </div>
+            </section>
+
+            <footer class="print-footer">
+                <div>
+                    <p>_______________________</p>
+                    <p>আদায়কারীর স্বাক্ষর</p>
+                </div>
 
