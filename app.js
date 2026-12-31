@@ -1,13 +1,11 @@
-
-
-```javascript
 const firebaseConfig = {
     apiKey: "AIzaSyDVJU-VWZc3Mj6Qg8-H1qcYk6u_OtpURrg",
-    authDomain: "school-7f27b.firebaseapp.com",
+    authDomain: "https://firebaseapp.com",
     projectId: "school-7f27b",
     storageBucket: "school-7f27b.firebasestorage.app",
-    messagingSenderId: "849880554369",
-    appId: "1:849880554369:web:7f27b"
+    messagingSenderId: "224046268407",
+    appId: "1:224046268407:web:b3b392361fd83001fbb8f2",
+    measurementId: "G-2E94BTV0PR"
 };
 
 firebase.initializeApp(firebaseConfig);
