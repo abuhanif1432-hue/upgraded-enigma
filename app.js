@@ -1,4 +1,5 @@
 
+
 ```javascript
 const firebaseConfig = {
     apiKey: "AIzaSyDVJU-VWZc3Mj6Qg8-H1qcYk6u_OtpURrg",
@@ -48,7 +49,7 @@ function login() {
         })
         .catch((error) => {
             btn.innerText = "লগইন করুন";
-            errorEl.innerText = "লগইন ব্যর্থ হয়েছে! সঠিক ইমেইল ও পাসওয়ার্ড দিন। (" + error.code + ")";
+            errorEl.innerText = "লগইন ব্যর্থ হয়েছে! (" + error.message + ")";
         });
 }
 
