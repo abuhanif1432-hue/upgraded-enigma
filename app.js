@@ -1,5 +1,3 @@
-
-```javascript
 // নতুন Firebase কনফিগারেশন (sharo-web-app)
 const firebaseConfig = {
   apiKey: "AIzaSyCdpwAsz99LEtr72RKJ7VPnnhJl73U78oI",
@@ -14,6 +12,34 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+
+function setText(elementId, text) {
+    document.getElementById(elementId).textContent = text;
+}
+
+function createCell(text, strong = false) {
+    const cell = document.createElement('td');
+    const content = strong ? document.createElement('strong') : cell;
+    content.textContent = text;
+    if (strong) cell.appendChild(content);
+    return cell;
+}
+
+function createDeleteButton(collectionName, id) {
+    const cell = document.createElement('td');
+    cell.className = 'no-print';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'মুছুন';
+    button.style.color = 'red';
+    button.style.border = 'none';
+    button.style.background = 'none';
+    button.style.cursor = 'pointer';
+    button.addEventListener('click', () => deleteDoc(collectionName, id));
+    cell.appendChild(button);
+    return cell;
+}
 
 // লগইন অবস্থা পর্যবেক্ষণ
 auth.onAuthStateChanged((user) => {
@@ -60,7 +86,9 @@ function login() {
 
 // লগআউট ফাংশন
 function logout() {
-    auth.signOut();
+    auth.signOut().catch((error) => {
+        alert("লগআউট করা যায়নি: " + error.message);
+    });
 }
 
 // ট্যাব পরিবর্তন
@@ -81,12 +109,12 @@ function loadAllData() {
 
 // ১. শিক্ষার্থী যুক্ত করা ও তালিকা
 function addStudent() {
-    const name = document.getElementById('stu-name').value;
-    const roll = document.getElementById('stu-roll').value;
+    const name = document.getElementById('stu-name').value.trim();
+    const roll = document.getElementById('stu-roll').value.trim();
     const medium = document.getElementById('stu-medium').value;
     const stuClass = document.getElementById('stu-class').value;
     const group = document.getElementById('stu-group').value;
-    const phone = document.getElementById('stu-phone').value;
+    const phone = document.getElementById('stu-phone').value.trim();
 
     if (!name || !roll) return alert("শিক্ষার্থীর নাম ও রোল অবশ্যই দিতে হবে!");
 
@@ -98,35 +126,40 @@ function addStudent() {
         document.getElementById('stu-roll').value = '';
         document.getElementById('stu-phone').value = '';
         alert("শিক্ষার্থী সফলভাবে যুক্ত হয়েছে!");
+    }).catch((error) => {
+        alert("শিক্ষার্থী সংরক্ষণ করা যায়নি: " + error.message);
     });
 }
 
 function loadStudents() {
-    db.collection('students').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
-        const tbody = document.getElementById('student-table-body');
-        tbody.innerHTML = '';
-        document.getElementById('total-students').innerText = snapshot.size;
+    db.collection('students').orderBy('createdAt', 'desc').onSnapshot(
+        snapshot => {
+            const tbody = document.getElementById('student-table-body');
+            tbody.replaceChildren();
+            setText('total-students', snapshot.size);
 
-        snapshot.forEach(doc => {
-            const s = doc.data();
-            tbody.innerHTML += `
-                <tr>
-                    <td>${s.roll}</td>
-                    <td>${s.name}</td>
-                    <td>${s.medium}</td>
-                    <td>${s.stuClass} (${s.group})</td>
-                    <td>${s.phone || '-'}</td>
-                    <td class="no-print"><button onclick="deleteDoc('students', '${doc.id}')" style="color:red;border:none;background:none;cursor:pointer;">মুছুন</button></td>
-                </tr>
-            `;
-        });
-    });
+            snapshot.forEach(doc => {
+                const s = doc.data();
+                const row = document.createElement('tr');
+                row.append(
+                    createCell(s.roll),
+                    createCell(s.name),
+                    createCell(s.medium),
+                    createCell(`${s.stuClass || ''} (${s.group || ''})`),
+                    createCell(s.phone || '-'),
+                    createDeleteButton('students', doc.id)
+                );
+                tbody.appendChild(row);
+            });
+        },
+        error => alert("শিক্ষার্থীর তালিকা লোড করা যায়নি: " + error.message)
+    );
 }
 
 // ২. বেতন ও ফি আদায়
 function addFee() {
-    const stuName = document.getElementById('fee-stu-name').value;
-    const stuClass = document.getElementById('fee-class').value;
+    const stuName = document.getElementById('fee-stu-name').value.trim();
+    const stuClass = document.getElementById('fee-class').value.trim();
     const feeType = document.getElementById('fee-type').value;
     const amount = Number(document.getElementById('fee-amount').value);
     const date = new Date().toLocaleDateString('bn-BD');
@@ -141,37 +174,43 @@ function addFee() {
         document.getElementById('fee-class').value = '';
         document.getElementById('fee-amount').value = '';
         alert("রিসিট সেভ হয়েছে!");
+    }).catch((error) => {
+        alert("রিসিট সংরক্ষণ করা যায়নি: " + error.message);
     });
 }
 
 function loadFees() {
-    db.collection('fees').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
-        const tbody = document.getElementById('fee-table-body');
-        tbody.innerHTML = '';
-        let total = 0;
+    db.collection('fees').orderBy('createdAt', 'desc').onSnapshot(
+        snapshot => {
+            const tbody = document.getElementById('fee-table-body');
+            tbody.replaceChildren();
+            let total = 0;
 
-        snapshot.forEach(doc => {
-            const f = doc.data();
-            total += Number(f.amount || 0);
-            tbody.innerHTML += `
-                <tr>
-                    <td>${f.date}</td>
-                    <td>${f.stuName}</td>
-                    <td>${f.stuClass}</td>
-                    <td>${f.feeType}</td>
-                    <td>${f.amount} ৳</td>
-                    <td class="no-print"><button onclick="deleteDoc('fees', '${doc.id}')" style="color:red;border:none;background:none;cursor:pointer;">মুছুন</button></td>
-                </tr>
-            `;
-        });
-        document.getElementById('total-fees').innerText = total + " ৳";
-    });
+            snapshot.forEach(doc => {
+                const f = doc.data();
+                const amount = Number(f.amount || 0);
+                total += amount;
+                const row = document.createElement('tr');
+                row.append(
+                    createCell(f.date),
+                    createCell(f.stuName),
+                    createCell(f.stuClass),
+                    createCell(f.feeType),
+                    createCell(amount + " ৳"),
+                    createDeleteButton('fees', doc.id)
+                );
+                tbody.appendChild(row);
+            });
+            setText('total-fees', total + " ৳");
+        },
+        error => alert("ফি তালিকা লোড করা যায়নি: " + error.message)
+    );
 }
 
 // ৩. রেজাল্ট ও মার্কশিট
 function addResult() {
-    const name = document.getElementById('res-name').value;
-    const stuClass = document.getElementById('res-class').value;
+    const name = document.getElementById('res-name').value.trim();
+    const stuClass = document.getElementById('res-class').value.trim();
     const bangla = Number(document.getElementById('res-bangla').value || 0);
     const english = Number(document.getElementById('res-english').value || 0);
     const math = Number(document.getElementById('res-math').value || 0);
@@ -198,69 +237,81 @@ function addResult() {
         document.getElementById('res-english').value = '';
         document.getElementById('res-math').value = '';
         alert("ফলাফল সেভ হয়েছে!");
+    }).catch((error) => {
+        alert("ফলাফল সংরক্ষণ করা যায়নি: " + error.message);
     });
 }
 
 function loadResults() {
-    db.collection('results').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
-        const tbody = document.getElementById('result-table-body');
-        tbody.innerHTML = '';
+    db.collection('results').orderBy('createdAt', 'desc').onSnapshot(
+        snapshot => {
+            const tbody = document.getElementById('result-table-body');
+            tbody.replaceChildren();
 
-        snapshot.forEach(doc => {
-            const r = doc.data();
-            tbody.innerHTML += `
-                <tr>
-                    <td>${r.name}</td>
-                    <td>${r.stuClass}</td>
-                    <td>${r.bangla}</td>
-                    <td>${r.english}</td>
-                    <td>${r.math}</td>
-                    <td><strong>${r.total}</strong></td>
-                    <td><strong>${r.grade}</strong></td>
-                    <td class="no-print"><button onclick="deleteDoc('results', '${doc.id}')" style="color:red;border:none;background:none;cursor:pointer;">মুছুন</button></td>
-                </tr>
-            `;
-        });
-    });
+            snapshot.forEach(doc => {
+                const r = doc.data();
+                const row = document.createElement('tr');
+                row.append(
+                    createCell(r.name),
+                    createCell(r.stuClass),
+                    createCell(r.bangla),
+                    createCell(r.english),
+                    createCell(r.math),
+                    createCell(r.total, true),
+                    createCell(r.grade, true),
+                    createDeleteButton('results', doc.id)
+                );
+                tbody.appendChild(row);
+            });
+        },
+        error => alert("ফলাফলের তালিকা লোড করা যায়নি: " + error.message)
+    );
 }
 
 // ৪. স্কুল সেটিংস এডিট
 function saveSettings() {
-    const schoolName = document.getElementById('set-school-name').value;
-    const schoolAddress = document.getElementById('set-school-address').value;
-    const headmaster = document.getElementById('set-headmaster').value;
+    const schoolName = document.getElementById('set-school-name').value.trim();
+    const schoolAddress = document.getElementById('set-school-address').value.trim();
+    const headmaster = document.getElementById('set-headmaster').value.trim();
 
     db.collection('settings').doc('schoolInfo').set({
         schoolName, schoolAddress, headmaster
     }, { merge: true }).then(() => {
         alert("প্রতিষ্ঠানের তথ্য সফলভাবে আপডেট হয়েছে!");
+    }).catch((error) => {
+        alert("প্রতিষ্ঠানের তথ্য আপডেট করা যায়নি: " + error.message);
     });
 }
 
 function loadSettings() {
-    db.collection('settings').doc('schoolInfo').onSnapshot(doc => {
-        if (doc.exists) {
-            const d = doc.data();
-            if (d.schoolName) {
-                document.getElementById('header-school-name').innerText = d.schoolName;
-                document.getElementById('login-school-name').innerText = d.schoolName;
-                document.getElementById('set-school-name').value = d.schoolName;
+    db.collection('settings').doc('schoolInfo').onSnapshot(
+        doc => {
+            if (doc.exists) {
+                const d = doc.data();
+                if (d.schoolName) {
+                    setText('header-school-name', d.schoolName);
+                    setText('login-school-name', d.schoolName);
+                    setText('sidebar-school-name', d.schoolName);
+                    document.getElementById('set-school-name').value = d.schoolName;
+                }
+                if (d.schoolAddress) {
+                    setText('header-school-address', d.schoolAddress);
+                    document.getElementById('set-school-address').value = d.schoolAddress;
+                }
+                if (d.headmaster) {
+                    setText('footer-headmaster', d.headmaster);
+                    document.getElementById('set-headmaster').value = d.headmaster;
+                }
             }
-            if (d.schoolAddress) {
-                document.getElementById('header-school-address').innerText = d.schoolAddress;
-                document.getElementById('set-school-address').value = d.schoolAddress;
-            }
-            if (d.headmaster) {
-                document.getElementById('footer-headmaster').innerText = d.headmaster;
-                document.getElementById('set-headmaster').value = d.headmaster;
-            }
-        }
-    });
+        },
+        error => alert("স্কুলের তথ্য লোড করা যায়নি: " + error.message)
+    );
 }
 
 // ডাটা মুছে ফেলার সাধারণ ফাংশন
 function deleteDoc(collectionName, id) {
     if (confirm("আপনি কি নিশ্চিতভাবে এটি মুছে ফেলতে চান?")) {
-        db.collection(collectionName).doc(id).delete();
+        db.collection(collectionName).doc(id).delete()
+            .catch((error) => alert("ডেটা মুছে ফেলা যায়নি: " + error.message));
     }
 }
